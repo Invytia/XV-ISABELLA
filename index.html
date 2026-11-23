@@ -476,18 +476,218 @@ function fallbackCopy(text,cb){
 let pasesAsignados=0,nombreInvitado="Invitado Especial";
 const urlParams=new URLSearchParams(window.location.search);
 const phone="529231116180";
+const MAX_FAMILIAR=10; // Tope del selector de personas para pases "Familiar"
 
-// Lista de invitados: se llena cuando la clienta la entregue. Formato:
-// "1": { nombre: "Familia Pérez", pases: 4 },
+// Lista de invitados (ID: nombre y pases). pases puede ser número o "Familiar".
 const dbInvitados={
+  "1":{nombre:"Daphne Fernanda Soto Vázquez",pases:1},
+  "2":{nombre:"Luis Adriano Gutiérrez Grajeda",pases:1},
+  "3":{nombre:"Katya Fernanda Luna Macías",pases:1},
+  "4":{nombre:"Zoé Alejandra Soto Vázquez",pases:1},
+  "5":{nombre:"Ian Salvador Crespo López",pases:1},
+  "6":{nombre:"Fernando Soto De La Mancha y Kassandra Félix Castro",pases:2},
+  "7":{nombre:"Norma Castro López y Jacaranday Félix Castro",pases:2},
+  "8":{nombre:"Yael Felipe Chávez Gamiño",pases:1},
+  "9":{nombre:"Jorge Del Carmen Arias Martínez",pases:1},
+  "10":{nombre:"Viridiana De La Mancha Escobar y Aitana Medina De La Mancha",pases:2},
+  "11":{nombre:"Saúl Sánchez Pérez y Ilse De La Mancha Escobar",pases:2},
+  "12":{nombre:"Alejandro De La Mancha Gasca y Maribel González Gómez",pases:2},
+  "13":{nombre:"Thelma Gasca Zamacona",pases:1},
+  "14":{nombre:"Ma. Del Refugio De La Mancha Gasca",pases:1},
+  "15":{nombre:"Rosalía Jaime Ascencio y Sergio Nevárez Celaya",pases:2},
+  "16":{nombre:"Rosalía Nevárez Ascencio",pases:1},
+  "17":{nombre:"Fernando Soto Covarrubias",pases:1},
+  "18":{nombre:"Nora Irma De La Mancha Gasca",pases:1},
+  "19":{nombre:"Irma Gasca Zamacona",pases:1},
+  "20":{nombre:"Jesús Concepción García Cabrera y familia",pases:2},
+  "21":{nombre:"Alejandra Gamiño De La Mancha y Ricardo Barajas",pases:2},
+  "22":{nombre:"Josefina Gamiño De La Mancha y Omar Figueroa García",pases:2},
+  "23":{nombre:"Sandra Ramirez Gamiño y Kendra Samary Jaimes Ramirez",pases:2},
+  "24":{nombre:"Vanessa Dayann Figueroa Gamiño y Brian Alexis Ramirez Ramirez",pases:2},
+  "25":{nombre:"Andrea Marary Figueroa Gamiño",pases:1},
+  "26":{nombre:"Concepción Ascencio Villalobos",pases:1},
+  "27":{nombre:"Fredy Gasca Orozco y Maria de los Angeles Yepez Gallegos",pases:2},
+  "28":{nombre:"Sergio Nicolás Gómez Ayala y Yadira Gasca Orozco",pases:2},
+  "29":{nombre:"Martín Bautista y Míriam Gasca Orozco",pases:2},
+  "30":{nombre:"Juan Manuel Pacheco Gasca y Maria Luisa Fonseca Aguilera",pases:2},
+  "31":{nombre:"Thelma Pacheco Fonseca, Yovani Mendez García, Lucas Mendez Pacheco y Valeria Mendez Pacheco",pases:4},
+  "32":{nombre:"Magdalena Pacheco Gasca y Gabriel Gonzalez Ramírez",pases:2},
+  "33":{nombre:"Ma. Dolores Pacheco Gasca y Ernesto Mariño Castillo",pases:2},
+  "34":{nombre:"Nelly Gasca Dehesa y familia",pases:"Familiar"},
+  "35":{nombre:"Feliciano Pacheco Fonseca y Esposa",pases:2},
+  "36":{nombre:"Lucy Pacheco Fonseca",pases:1},
+  "37":{nombre:"Carlos Felipe González Pacheco y María González",pases:2},
+  "38":{nombre:"Josué Gabriel Gonzalez Pacheco, Diana Sánchez Gamez, Salma González Sanchéz y Elias González Sanchéz",pases:4},
+  "39":{nombre:"Víctor Alfonso González Pacheco, Aurora Zuno cuevas, Gael González Zuno, Victoria González zuno y Said González Zuno",pases:5},
+  "40":{nombre:"Marco Antonio Cortes Gasca, Ana Cristina Mariño Pacheco, Carlo Mateo Cortes Mariño y Marco Cortes Mariño",pases:4},
+  "41":{nombre:"Jorge Ernesto Mariño Pacheco, Maria Fernanda Cortez Bravo y Angel María Mariño Cortez",pases:3},
+  "42":{nombre:"Soledad Pacheco Gasca y Pedro Martin Gutierrez Zarate",pases:2},
+  "43":{nombre:"Maricela Gutierrez Pacheco y Mario Francisco Salinas Hernandez",pases:2},
+  "44":{nombre:"María Guadalupe Gutierrez Pacheco, Juan Rafael Zavala Saldaña, Sara Valentina Zavala Gutirrez y Sofía Victoria Zavala Gutierrez",pases:4},
+  "45":{nombre:"Mónica Gutierrez Pacheco y Esposo",pases:2},
+  "46":{nombre:"Antonio Pacheco Gasca y Martha Garcia Quintal",pases:2},
+  "47":{nombre:"Alfonso Pacheco",pases:1},
+  "48":{nombre:"Antonio Pacheco García y Esposa",pases:2},
+  "49":{nombre:"Vannesa Pacheco García y Fumiaki Sato",pases:2},
+  "50":{nombre:"Ana Sánchez Pérez",pases:1},
+  "51":{nombre:"Gonzalo Sánchez Pérez y Karen Zains Caralampio",pases:2},
+  "52":{nombre:"Leticia Sánchez Pérez y Alejandro Maya Gonzales",pases:2},
+  "53":{nombre:"Ana María Pérez Sulmendez",pases:1},
+  "54":{nombre:"Yendi Berenice Ramírez Olivares, Manrique Jimenez Perez y Matías Gabriel Jimenez Ramirez",pases:3},
+  "55":{nombre:"Edith Moreno Velázquez y Claudio Cuevas Zamacona",pases:2},
+  "56":{nombre:"Flor Nieves Romero y Angel Utrera Torres",pases:2},
+  "57":{nombre:"Lizeth Patricia Madrigal Garcia y Agustin Izquierdo de la Cruz",pases:2},
+  "58":{nombre:"Agustin Izquierdo Madrigal y Angeles Rueda Perez",pases:2},
+  "59":{nombre:"Karina Utrera Baizabal",pases:1},
+  "60":{nombre:"Silvia Jazmin de la Cruz Cabrera y Enrique Cabrera Lorenzo",pases:2},
+  "61":{nombre:"Ana Graciela Magaña Alcudia y Saúl Alexander Ramirez Magaña",pases:2},
+  "62":{nombre:"Leticia Alejandro y Roberto Torres Ortiz",pases:2},
+  "63":{nombre:"Emilio fonseca Salaya",pases:1},
+  "64":{nombre:"Karla Jazmin Herber Santillan y Jose Maria Valenzuela Lopez",pases:2},
+  "65":{nombre:"Iván Fermín Balcázar Fernádez y Janeth Barriga Martinez",pases:2},
+  "66":{nombre:"Yadira Cazarin Cruz, Nory Edith Torruco Cazarin, Ernerto Torruco Cazarin y Alejandro Torruco Cazarin",pases:4},
+  "67":{nombre:"Liliana Elorza Leyva, Manolo Pérez Cruz, Camila Pérez Elorza, Manolo Pérez Elorza y Matías Caleb Pérez Elorza",pases:5},
+  "68":{nombre:"Sugey Ulloa Torrez y José Luis Celis Reyes",pases:2},
+  "69":{nombre:"Iraís Balcázar Gerónimo",pases:1},
+  "70":{nombre:"Melva Villalobos Vázquez",pases:1},
+  "71":{nombre:"Martha Beatriz Villalobos Vázquez",pases:1},
+  "72":{nombre:"David Espinoza Méndez",pases:1},
+  "73":{nombre:"Jael Villalobos Vázquez",pases:1},
+  "74":{nombre:"Guadalupe Flores Villanueva",pases:1},
+  "75":{nombre:"Virginia Guadalupe Gómez García",pases:1},
+  "76":{nombre:"Diana Morales Morales",pases:1},
+  "77":{nombre:"Adriana León Gallegos",pases:1},
+  "78":{nombre:"Diana Lilliam Vera Duran",pases:1},
+  "79":{nombre:"Angélica Alejo García",pases:1},
+  "80":{nombre:"Araceli Pérez Chávez, Azul Araceli Pérez Pérez y Nahomi Haru Pérez Pérez",pases:3},
+  "81":{nombre:"Chantal Puc García y Giliberta García Sandoval",pases:2},
+  "82":{nombre:"Aida Karina Cruz Gálvez",pases:1},
+  "83":{nombre:"Lizandy Vergara Romero",pases:1},
+  "84":{nombre:"Elizabeth Robles Morales",pases:1},
+  "85":{nombre:"Yadira Ricardez Celaya",pases:1},
+  "86":{nombre:"Diana Elizabeth Dzul Cruz",pases:1},
+  "87":{nombre:"Beatriz Mar Alejandro y Vicente Puc García",pases:2},
+  "88":{nombre:"Jessisay López Domínguez y Gustavo Mar Alejandro",pases:2},
+  "89":{nombre:"Ricardo León Prieto, Mónica Lizeth Jiménez Martínez, Diego León Jiménez y Dariel León Jiménez",pases:4},
+  "90":{nombre:"Mercedes Martínez Mancillas",pases:1},
+  "91":{nombre:"Diana Isabel Jiménez Quintana, Sergio Arith Mendez perez y Diana Sofía Mendez Jiménez",pases:3},
+  "92":{nombre:"Humberto Jimenez oropeza",pases:1},
+  "93":{nombre:"Karla Iliam Jiménez Martínez y Karen Iliam Jiménez Martínez",pases:2},
+  "94":{nombre:"Carlos Jesús Jiménez Martínez y Susana Aguilar Arias",pases:2},
+  "95":{nombre:"Guillermo Francisco Valencia Villatoro, Monserrath Estrada Ochoa y Camila Guadalupe Valencia Estrada",pases:3},
+  "96":{nombre:"Yessica Marlene Kwan Escalante, Zwaymin Jacobo Kwan, Hiroki Rubén Jacobo Kwan y Lucía Guadalupe Escalante García",pases:4},
+  "97":{nombre:"Evelyn Castillejos García",pases:1},
+  "98":{nombre:"Roanda Lilia Vázquez Juárez y Alexis Jordant bravata Cruz",pases:2},
+  "99":{nombre:"Adriana Martinez Ramirez, Leopoldo Varela felix, Valeria Varela Martinez y Leopoldo Adrian Varela Martinez",pases:4},
+  "100":{nombre:"BlancaEestela Ramirez Maldonado",pases:1},
+  "101":{nombre:"María Edith Ortiz Gasca y Grace Esmeralda Ortiz Gasca",pases:2},
+  "102":{nombre:"Renata Aranza Ortiz Gasca y Kevin Ochoa López",pases:2},
+  "103":{nombre:"Alejandro Delgado Salvatierra y Jessica Ortiz Gómez",pases:2},
+  "104":{nombre:"Yesenia Jiménez López y Jose Enrique Ramírez Fonseca",pases:2},
+  "105":{nombre:"Celedonia De La Cruz Ramíre y Clarisa Yamileth Garcia De La Cruz",pases:2},
+  "106":{nombre:"Fredy Gasca Gallegos, María Feliciana Luis Cruz y Angela Saraí Valenzuela Luis",pases:3},
+  "107":{nombre:"Francisca Palacios Hernández",pases:1},
+  "108":{nombre:"Aida Toledo Ramírez",pases:1},
+  "109":{nombre:"Isela Bielma Salazar",pases:1},
+  "110":{nombre:"Pedro Castillo Gomez",pases:1},
+  "111":{nombre:"Elizabeth Bosques Velázquez",pases:1},
+  "112":{nombre:"Elizabeth bautista Suárez y Enrique Reyes",pases:2},
+  "113":{nombre:"Sergio Sifuentes y Antonia Ledesma",pases:2},
+  "114":{nombre:"Glenda Pamela Ortuño Gutiérrez y Raúl Alejandro Reyes Gómez",pases:2},
+  "115":{nombre:"Juan Carlos Jiménez Sánchez y Dolly Damara Ortuño Gutiérrez",pases:2},
+  "116":{nombre:"Mónica Lizeth Hernández Olán",pases:1},
+  "117":{nombre:"Ariadna Citlali Cruz Palma",pases:1},
+  "118":{nombre:"Virginia Prieto Garcia",pases:1},
+  "119":{nombre:"Israel Díaz Montalvo, Yarith Chacón González y Yerath Díaz Chacón",pases:3},
+  "120":{nombre:"Dimas Meza López y Amparo Estrada Cruz",pases:2},
+  "121":{nombre:"Agustina Escobar Ricoy y Amando Aracen Santos",pases:2},
+  "122":{nombre:"José Jesús Laureano Narváez y Irma Sánchez León",pases:2},
+  "123":{nombre:"Juan Damian Díaz Sandoval y Gaspar Díaz Saldoval",pases:2},
+  "124":{nombre:"Vianey Cadena Magaña y Astrid Solash Bravo Cadena",pases:2},
+  "125":{nombre:"Wilber Santos Diaz Peón, María Elena Guzmán Ríos y Ximena Santos Guzmán",pases:3},
+  "126":{nombre:"Valentina Jiménez Ortuño",pases:1},
+  "127":{nombre:"Charlotte Jiménez Ortuño",pases:1},
+  "128":{nombre:"Danna Yarit Del Ángel Vázquez",pases:1},
+  "129":{nombre:"Melany Gaytan Pérez",pases:1},
+  "130":{nombre:"Neusiz Michelle Barrón Rodríguez",pases:1},
+  "131":{nombre:"Dafne Cruz Salomón",pases:1},
+  "132":{nombre:"Danna Paola Deloya Silva",pases:1},
+  "133":{nombre:"Dulce Alejandra Olán Salazar",pases:1},
+  "134":{nombre:"Andrea Jiménez Aguilar",pases:1},
+  "135":{nombre:"Dariana Acuña Morales",pases:1},
+  "136":{nombre:"Alondra Cortés López",pases:1},
+  "137":{nombre:"Raymundo Eguans Contreras",pases:1},
+  "138":{nombre:"Arturo Jiménez Coronel",pases:1},
+  "139":{nombre:"Nathalia García Pale",pases:1},
+  "140":{nombre:"Danna Lizeth Leon Jiménez",pases:1},
+  "141":{nombre:"Dakota Paulina Lopéz Dzul",pases:1},
+  "142":{nombre:"Silvana Velásquez Lopéz",pases:1},
+  "143":{nombre:"Valentina Mondragon Mestizo",pases:1},
+  "144":{nombre:"Giselle Victoriano Ortiz",pases:1},
+  "145":{nombre:"Hannah Mendez Atilano",pases:1},
+  "146":{nombre:"Regina Acuña Castillo",pases:1},
+  "147":{nombre:"Renata Olán Longoria",pases:1},
+  "148":{nombre:"Renata García Vargas",pases:1},
+  "149":{nombre:"Ximena Caballero Hernández",pases:1},
+  "150":{nombre:"Ivana Barriga Balcázar",pases:1},
+  "151":{nombre:"Alix Torres Cortes",pases:1},
+  "152":{nombre:"Emilia Sofia Alanís Heredia",pases:1},
+  "153":{nombre:"Mayrin Antonio Hernández",pases:1},
+  "154":{nombre:"Naomi Adriadna Lopéz García",pases:1},
+  "155":{nombre:"Robertha Alitzel Licona Ortiz",pases:1},
+  "156":{nombre:"Edwin Rosales Geronimo",pases:1},
+  "157":{nombre:"Derek Olán Longoria",pases:1},
+  "158":{nombre:"Matias Sernuda Sanchéz",pases:1},
+  "159":{nombre:"Joshuar de la Cruz Alejandro",pases:1},
+  "160":{nombre:"Emiliano Medida Hernández",pases:1},
+  "161":{nombre:"Emiliano Alonso Tarvernier",pases:1},
+  "162":{nombre:"Miguel Contreras del Ángel",pases:1},
+  "163":{nombre:"Santiago Francisco Casique",pases:1},
+  "164":{nombre:"Gael Meza Magnaleno",pases:1},
+  "165":{nombre:"Nicolás Bonilla Villalobos",pases:1},
+  "166":{nombre:"Bernardo Bonilla Villalobos",pases:1},
+  "167":{nombre:"Carlos Joel Espinoza Villalobos",pases:1},
+  "168":{nombre:"César Valencia Estrada",pases:1},
+  "169":{nombre:"Santiago Andrade Callejas",pases:1},
+  "170":{nombre:"Alfredo Romero Céspedes",pases:1},
+  "171":{nombre:"Adrián Velásquez Lopéz",pases:1},
+  "172":{nombre:"Pablo López Celaya",pases:1},
+  "173":{nombre:"Yatzil Posada García",pases:1},
+  "174":{nombre:"Said Santos Ortiz",pases:1},
+  "175":{nombre:"Victor Angulo Rodríguez",pases:1},
+  "176":{nombre:"Ángel Gabriel Hernández Balcázar",pases:1},
+  "177":{nombre:"Luis Brayan Castellanos Domínguez",pases:1},
+  "178":{nombre:"Fernando de los Santos Sánchez",pases:1},
+  "179":{nombre:"Kimberly Medina Ramos",pases:1},
+  "180":{nombre:"Ernesto izquierdo Bautista",pases:1},
+  "181":{nombre:"Filiberto Sáenz Cobos",pases:1},
+  "182":{nombre:"Mariel Rojas Saenz",pases:1},
+  "183":{nombre:"Lorenzo Antonio Moscoso Suárez",pases:1},
+  "184":{nombre:"María Del Carmen Jiménez Alejo y Carlos Sustersick Morales",pases:2},
+  "185":{nombre:"Martha Vázquez Yah",pases:1},
+  "186":{nombre:"Natividad Ramírez Ordaz",pases:1},
+  "187":{nombre:"Laura Paola Tapia González",pases:1},
+  "188":{nombre:"liz Sánchez y Azul Sarai Melo Sánchez",pases:2},
+  "189":{nombre:"Karina del Rocío García Méndez y Jacinto Dodero Santos",pases:2},
+  "190":{nombre:"Daniel Zúñiga Aguilar y Antonia Elizabeth Castillo Escobar",pases:2},
+  "191":{nombre:"Elba Gladys Escobar Espinoza",pases:1},
+  "192":{nombre:"Juana Garcia Mazariego",pases:1},
+  "193":{nombre:"Miguel Ángel Gómez Ramos y Araceli Martínez Madrigal",pases:2},
+  "194":{nombre:"Judith Salazar Alcudia",pases:1},
+  "195":{nombre:"Gribran Cisse Lijehutl Ricardez",pases:1},
+  "196":{nombre:"María del Carmen Peralta Palacios",pases:1},
+  "197":{nombre:"Johan Yair Méndez Robles",pases:1},
+  "198":{nombre:"Manuela Juárez",pases:2},
+  "199":{nombre:"Maria de Refugio García López",pases:1}
 };
 
 const pid=urlParams.get('id');
 const pp=urlParams.get('p')||urlParams.get('pases');
+const invitado=pid?dbInvitados[String(parseInt(pid,10))]:null;
 
-if(pid&&dbInvitados[pid]){
-  pasesAsignados=dbInvitados[pid].pases;
-  nombreInvitado=dbInvitados[pid].nombre;
+if(invitado){
+  pasesAsignados=invitado.pases;
+  nombreInvitado=invitado.nombre;
   const inp=document.getElementById('rsvp-name');
   inp.value=nombreInvitado;inp.disabled=true;
 }else if(pp&&!isNaN(pp)){
@@ -496,10 +696,15 @@ if(pid&&dbInvitados[pid]){
   pasesAsignados=10; // Fallback
 }
 
-if(pasesAsignados>0&&((pid&&dbInvitados[pid])||pp)){
+const esFamiliar=typeof pasesAsignados!=='number';
+const maxPersonas=esFamiliar?MAX_FAMILIAR:pasesAsignados;
+
+if(invitado||(pp&&pasesAsignados>0)){
   document.getElementById('pases-section').style.display='block';
-  document.getElementById('ticket-count').innerText=pasesAsignados;
-  if(pid&&dbInvitados[pid])document.getElementById('ticket-name').innerText=nombreInvitado;
+  const tc=document.getElementById('ticket-count');
+  tc.innerText=pasesAsignados;
+  if(esFamiliar){tc.style.fontSize='42px';tc.style.letterSpacing='3px'}
+  if(invitado)document.getElementById('ticket-name').innerText=nombreInvitado;
 }
 
 const rsvpStatus=document.getElementById('rsvp-status'),rsvpGuests=document.getElementById('rsvp-guests');
@@ -507,7 +712,7 @@ rsvpStatus.addEventListener('change',e=>{
   if(e.target.value==='yes'){
     rsvpGuests.style.display='block';
     let o='<option value="" disabled selected>¿Cuántas personas asisten?</option>';
-    for(let i=1;i<=pasesAsignados;i++)o+=`<option value="${i}">${i} persona${i>1?'s':''}</option>`;
+    for(let i=1;i<=maxPersonas;i++)o+=`<option value="${i}">${i} persona${i>1?'s':''}</option>`;
     rsvpGuests.innerHTML=o;
   }else{rsvpGuests.style.display='none';rsvpGuests.value=''}
 });
@@ -517,9 +722,10 @@ function sendRSVP(){
   const status=rsvpStatus.value,guests=rsvpGuests.value;
   if(!name||!status){alert('Por favor, ingresa tu nombre y selecciona una opción de asistencia.');return}
   if(status==='yes'&&!guests){alert('Por favor, indica cuántas personas asistirán.');return}
+  const tag=invitado?` (ID ${pid})`:'';
   const msg=status==='yes'
-    ?`¡Hola! Soy ${name}. Sí, confirmo con gusto mi asistencia a los XV años de Isabella. Seremos ${guests} persona(s) en total.`
-    :`¡Hola! Soy ${name}. Lamentablemente no me será posible asistir a los XV años de Isabella. Agradezco mucho la invitación.`;
+    ?`¡Hola! Soy ${name}${tag}. Sí, confirmo con gusto mi asistencia a los XV años de Isabella. Seremos ${guests} persona(s) en total.`
+    :`¡Hola! Soy ${name}${tag}. Lamentablemente no me será posible asistir a los XV años de Isabella. Agradezco mucho la invitación.`;
   window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,'_blank');
 }
 function sendWish(){
